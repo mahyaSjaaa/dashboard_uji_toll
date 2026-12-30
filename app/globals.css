@@ -39,3 +39,11 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--arus);bor
 dialog.GAGAL{border-color:var(--no);box-shadow:0 0 60px -10px var(--no)}dialog::backdrop{background:#000b}
 #err{color:var(--no);margin:.5vh 0 0}
 @media(orientation:portrait){main{height:auto;min-height:100dvh}.kokpit{grid-template-columns:1fr;grid-template-rows:none}nav{flex-direction:row}.pilihan{grid-template-columns:1fr 1fr}.ringkas{grid-template-columns:1fr 1fr}header{flex-wrap:wrap}}
+.keamanan{margin-top:1.2vh;border-top:1px dashed var(--line)}
+.keamanan h3{font-size:.95em;color:var(--mute);font-weight:400;margin:1.6vh 0 .8vh}
+.kv{margin-bottom:1vh}.kv li{display:flex;gap:1vw;align-items:baseline;border:0;padding:.4vh 0;flex-wrap:wrap}
+.kv small{min-width:12ch;color:var(--mute)}code{font-family:ui-monospace,monospace;word-break:break-all;background:#0008;border-radius:6px;padding:.1em .4em}
+.mute{color:var(--mute)}
+details{margin:.6vh 0}summary{cursor:pointer;color:var(--arus)}
+.pesan li{display:flex;gap:1vw;align-items:baseline;border-top:1px solid var(--line)}.pesan small{min-width:10ch;color:var(--mute)}
+pre{white-space:pre-wrap;word-break:break-all;background:#0008;border-radius:10px;padding:1vh 1vw}

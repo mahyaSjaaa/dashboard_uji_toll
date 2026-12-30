@@ -55,7 +55,10 @@ export default function DaftarRun({ vid }) {
       <h2>Data RSSI per run</h2>
       {error && <p className="GAGAL">{error}</p>}
       {runs?.length === 0 && <p>Belum ada run. Jalankan program gate dan kendaraan.</p>}
-      {runs?.map((r) => (
+      {runs?.map((r) => {
+        const cocokKunci = r.key_gerbang && r.key_kendaraan && r.key_gerbang === r.key_kendaraan;
+        const cocokEve = r.key_eve && r.key_gerbang && r.key_eve === r.key_gerbang;
+        return (
         <article key={r.session_id}>
           {edit?.id === r.session_id ? (
             <form className="aksi" onSubmit={simpan}>
@@ -92,8 +95,57 @@ export default function DaftarRun({ vid }) {
               </table>
             </div>
           )}
+          {buka === r.session_id && (
+            <div className="detail keamanan">
+              <h3>Kunci sesi (AES)</h3>
+              <ul className="kv">
+                <li><small>Gerbang</small><code>{r.key_gerbang || "-"}</code></li>
+                <li><small>Kendaraan</small><code>{r.key_kendaraan || "-"}</code>
+                  {r.key_kendaraan && <span className={cocokKunci ? "BERHASIL" : "GAGAL"}>{cocokKunci ? " sama dengan gerbang" : " BERBEDA dari gerbang"}</span>}</li>
+              </ul>
+              <h3>Pesan terenkripsi di udara</h3>
+              <PesanList judul="Dikirim/diterima gerbang" pesan={r.pesan_gerbang} />
+              <PesanList judul="Dikirim/diterima kendaraan" pesan={r.pesan_kendaraan} />
+              <h3>Eavesdropping oleh Eve</h3>
+              {!r.status_eve ? <p className="mute">Belum ada data Eve untuk run ini.</p> : (
+                <>
+                  <ul className="kv">
+                    <li><small>Status dekripsi Eve</small><strong className={r.status_eve}>{r.status_eve === "SUKSES" ? "Berhasil" : "Gagal"}</strong></li>
+                    {r.keterangan_eve && <li><small>Keterangan</small>{r.keterangan_eve}</li>}
+                    <li><small>Kunci hasil tebakan Eve</small><code>{r.key_eve || "-"}</code>
+                      {r.key_eve && <span className={cocokEve ? "GAGAL" : "BERHASIL"}>{cocokEve ? " SAMA dengan kunci asli!" : " berbeda dari kunci asli"}</span>}</li>
+                  </ul>
+                  {r.rssi_eve && (
+                    <table>
+                      <thead><tr><th>Ronde</th><th>RSSI didengar Eve (dBm)</th></tr></thead>
+                      <tbody>{r.rssi_eve.map((v, i) => <tr key={i}><td>{i + 1}</td><td>{v ?? "-"}</td></tr>)}</tbody>
+                    </table>
+                  )}
+                  {r.detail_eve && (
+                    <details><summary>Rincian per blok (debug)</summary>
+                      <pre>{JSON.stringify(r.detail_eve, null, 2)}</pre>
+                    </details>
+                  )}
+                </>
+              )}
+            </div>
+          )}
         </article>
-      ))}
+      );})}
     </div>
+  );
+}
+
+function PesanList({ judul, pesan }) {
+  if (!pesan?.length) return <p className="mute">{judul}: tidak ada pesan tercatat.</p>;
+  return (
+    <details>
+      <summary>{judul} ({pesan.length} pesan)</summary>
+      <ul className="pesan">
+        {pesan.map((p, i) => (
+          <li key={i}><small>{p.arah === "keluar" ? "Kirim" : "Terima"}, t+{p.t}s</small><code>{p.teks}</code></li>
+        ))}
+      </ul>
+    </details>
   );
 }
