@@ -115,10 +115,19 @@ export default function DaftarRun({ vid }) {
                     <li><small>Kunci hasil tebakan Eve</small><code>{r.key_eve || "-"}</code>
                       {r.key_eve && <span className={cocokEve ? "GAGAL" : "BERHASIL"}>{cocokEve ? " SAMA dengan kunci asli!" : " berbeda dari kunci asli"}</span>}</li>
                   </ul>
-                  {r.rssi_eve && (
+                  {(r.rssi_eve_kendaraan || r.rssi_eve_gerbang) && (
                     <table>
-                      <thead><tr><th>Ronde</th><th>RSSI didengar Eve (dBm)</th></tr></thead>
-                      <tbody>{r.rssi_eve.map((v, i) => <tr key={i}><td>{i + 1}</td><td>{v ?? "-"}</td></tr>)}</tbody>
+                      <thead><tr><th>Ronde</th><th>Dari kendaraan (dBm)</th><th>Dari gerbang (dBm)</th></tr></thead>
+                      <tbody>
+                        {Array.from({ length: Math.max(r.rssi_eve_kendaraan?.length || 0, r.rssi_eve_gerbang?.length || 0) },
+                          (_, i) => (
+                            <tr key={i}>
+                              <td>{i + 1}</td>
+                              <td>{r.rssi_eve_kendaraan?.[i] ?? "-"}</td>
+                              <td>{r.rssi_eve_gerbang?.[i] ?? "-"}</td>
+                            </tr>
+                          ))}
+                      </tbody>
                     </table>
                   )}
                   {r.detail_eve && (
